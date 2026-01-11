@@ -833,6 +833,10 @@ def get_news_headlines_impl(query: str = "breaking news", max_results: int = 10)
     Returns formatted news results with deduplication.
     """
     try:
+        # Handle empty query - use default
+        if not query or not query.strip():
+            query = "breaking news"
+
         # Searxng instance
         base_url = "http://tools.badcheese.com:8888/search"
 
