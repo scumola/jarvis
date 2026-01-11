@@ -44,6 +44,20 @@ class LearningScriptRunner:
         with open(config_path, 'r') as f:
             self.config = yaml.safe_load(f)
 
+        # Disable goals system entirely for learning queries
+        # (goals aren't needed for simple learning tasks and can cause prompts)
+        if 'goals' not in self.config:
+            self.config['goals'] = {}
+        self.config['goals']['enabled'] = False
+        self.config['goals']['auto_detect'] = False
+        self.config['goals']['auto_execute_goals'] = False
+
+        # Disable verification to prevent retries/prompts (we just want raw learning)
+        # Learning is about experiencing failures, not fixing them
+        if 'verification' not in self.config:
+            self.config['verification'] = {}
+        self.config['verification']['enabled'] = False
+
         self.orchestrator = Orchestrator(self.config)
         self.user_id = 1  # System user for learning
         self.session_count = 0
