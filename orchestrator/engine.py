@@ -364,6 +364,21 @@ class Orchestrator:
                 result['verification'] = verification
                 result['verification']['max_retries_reached'] = True
                 result['retry_history'] = self._format_retry_history(retry_history)
+
+                # Even though verification failed, try to extract preferences from user input
+                # Example: "When querying news, skip sports" → should create PREFERENCE memory
+                if self.memory_enabled and user_id is not None:
+                    try:
+                        logger.info("Attempting to extract preferences despite failed verification")
+                        self._curate_and_store_memories(
+                            user_query=user_input,
+                            action_results=result.get('actions_taken', []),
+                            final_response=result.get('response', ''),
+                            user_id=user_id
+                        )
+                    except Exception as e:
+                        logger.error(f"Error extracting preferences after max retries: {e}")
+
                 return result
 
             # Check procedural memory for learned heuristics FIRST

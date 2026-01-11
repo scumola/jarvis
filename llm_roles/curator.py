@@ -46,8 +46,14 @@ class MemoryCuratorLLM:
 MEMORY TYPES:
 - identity: Stable facts about the user (name, role, location, background)
   Example: "User's name is Steve"
-- preference: User likes/dislikes, communication style, tool preferences
+- preference: User likes/dislikes, communication style, tool preferences, content filters
   Example: "User prefers Python over JavaScript"
+  Example: "User is not interested in sports news"
+  Example: "User doesn't like excessive praise"
+  IMPORTANT: Recognize preference patterns like:
+    - "I'm not interested in X" / "I don't like X" / "skip X"
+    - "When you do Y, avoid/skip/exclude X"
+    - "You can skip X" / "You don't need to show me X"
 - capability: What tools and skills the system has or user has
   Example: "Jarvis can use the grep tool to search files"
 - project: Current work, goals, ongoing tasks, project context
@@ -95,6 +101,11 @@ GUIDELINES:
 6. If user corrects previous information, note the NEW fact (old will be superseded)
 7. When unsure, err on the side of NOT remembering
 8. ALWAYS identify the source_type for fact verification
+9. **CRITICAL**: Extract preferences from instructional statements:
+   - "When you do X, skip/avoid Y" → PREFERENCE about Y
+   - "You can skip X" → PREFERENCE (user doesn't want X)
+   - "I'm not interested in X" → PREFERENCE (user dislikes X)
+   Even if verification failed or tools were used incorrectly, extract the USER'S STATED PREFERENCES
 
 OUTPUT FORMAT - Respond with a JSON array only:
 ```json
