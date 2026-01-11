@@ -42,9 +42,13 @@ class TestBudgetController(unittest.TestCase):
 
     def test_initialization_defaults(self):
         """Test BudgetController uses defaults when config missing."""
+        # With auto-detection enabled, it will detect from the model in config
+        # If no model specified, it will use llama3.1:8b default (128K context)
         controller = BudgetController({})
-        self.assertEqual(controller.max_total_budget, 8000)
-        self.assertEqual(controller.memory_budget_percentage, 0.15)
+        # Auto-detected from default model (llama3.1:8b = 128K)
+        self.assertEqual(controller.max_total_budget, 128000)
+        # Auto-detected percentage for medium context window (10%)
+        self.assertEqual(controller.memory_budget_percentage, 0.10)
 
     def test_calculate_available_budget_with_space(self):
         """Test budget calculation when plenty of space available."""
